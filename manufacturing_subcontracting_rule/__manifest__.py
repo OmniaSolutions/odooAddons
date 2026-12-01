@@ -29,7 +29,7 @@
 
 {
     'name': 'Omnia Manufacturing Sub contracting Rule',
-    'version': '14.0.1',
+    'version': '14.0.2',
     'sequence': 1,
     'category': 'mrp',
     'description': """

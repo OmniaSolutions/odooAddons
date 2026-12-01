@@ -157,9 +157,11 @@ class MrpProduction(models.Model):
                 ('sub_production_id', '=', production.id)
                 ])
             stock_picking_ids += production_picks
+            # sub_workorder_id holds a mrp.workorder id: match it against the
+            # workorders of this production, never against the production id
             wo_picks = picking_env.search([
-                ('sub_workorder_id', '=', production.id)
-                ])
+                ('sub_workorder_id', 'in', production.workorder_ids.ids)
+                ]) if production.workorder_ids else picking_env
             stock_picking_ids += wo_picks
         return stock_picking_ids.union()
     
