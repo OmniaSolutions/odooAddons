@@ -18,7 +18,7 @@
 #    along with this prograIf not, see <http://www.gnu.org/licenses/>.
 #
 ##############################################################################
-from odoo import models, fields, _
+from odoo import models, fields
 
 
 class SaleOrdet(models.Model):
@@ -39,8 +39,8 @@ class SaleOrdet(models.Model):
                                    ('VETTORE', 'Vettore'),
                                    ],
                                   'Trasporto a Cura di')
-    peso_lordo = fields.Float(_('Peso Lordo'))
-    peso_netto = fields.Float(_('Peso Netto'))
+    peso_lordo = fields.Float('Peso Lordo')
+    peso_netto = fields.Float('Peso Netto')
     unita_misura_peso = fields.Many2one('uom.uom', string="Unita' di misura")
     volume = fields.Char('Volume', size=64)
     number_of_packages = fields.Integer(string='Number of Packages', copy=False)
