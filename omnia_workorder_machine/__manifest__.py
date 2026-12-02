@@ -30,7 +30,8 @@
     'depends': [
         'web',
         'html_editor',
-        'mrp'
+        'mrp',
+        'hr'
     ],
     'description': """ This module allows to update workorder using a simple web interface.""",
     'data': [
