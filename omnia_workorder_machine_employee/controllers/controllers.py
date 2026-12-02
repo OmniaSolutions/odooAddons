@@ -34,7 +34,7 @@ class WebsiteWorkorderControllerByEmployee(WebsiteWorkorderControllerByUser):
         values['hide_user'] = True
         return self.renderTemplate('omnia_workorder_machine.by_user', values)
 
-    @http.route('/mrp_omnia/submit_popup_workorder', type='json', auth='public')
+    @http.route('/mrp_omnia/submit_popup_workorder', type='jsonrpc', auth='public')
     def submit_popup_workorder(self, workorder=None, **kwargs):
         Workorder = request.env['mrp.workorder'].sudo()
         try:

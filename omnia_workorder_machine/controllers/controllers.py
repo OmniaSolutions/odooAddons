@@ -43,7 +43,7 @@ class WebsiteWorkorderControllerByUser(Controller):
         values['hide_user'] = False
         return self.renderTemplate('omnia_workorder_machine.by_user', values)
 
-    @http.route(['/mrp_omnia/render_workorder_by_user/<int:user_id>'], type='json')
+    @http.route(['/mrp_omnia/render_workorder_by_user/<int:user_id>'], type='jsonrpc')
     def render_workorder_by_user(self, user_id, **post):
         values = post
         lines = request.env['mrp.workorder'].getWorkordersByUser(user_id, listify=True)
@@ -51,7 +51,7 @@ class WebsiteWorkorderControllerByUser(Controller):
         values['wo_lines'] = lines
         return self.forceRender('omnia_workorder_machine.template_workorder_machine_table', values)
 
-    @http.route(['/mrp_omnia/render_workorder_by_employee/<int:employee_id>'], type='json')
+    @http.route(['/mrp_omnia/render_workorder_by_employee/<int:employee_id>'], type='jsonrpc')
     def render_workorder_by_employee(self, employee_id, **post):
         values = post
         lines = request.env['mrp.workorder'].getWorkordersByEmployee(employee_id, listify=True)
@@ -60,7 +60,7 @@ class WebsiteWorkorderControllerByUser(Controller):
         return self.forceRender('omnia_workorder_machine.template_workorder_machine_table', values)
 
 
-    @http.route(['/mrp_omnia/render_workorder_all/<int:manufactory_id>/<int:workcenter_id>'], type='json')
+    @http.route(['/mrp_omnia/render_workorder_all/<int:manufactory_id>/<int:workcenter_id>'], type='jsonrpc')
     def render_workorder_all(self,
                              manufactory_id=False,
                              workcenter_id=False,
@@ -82,7 +82,7 @@ class WebsiteWorkorderControllerByUser(Controller):
         values = post
         return self.renderTemplate('omnia_workorder_machine.template_workorder_machine', values)
 
-    @http.route(['/mrp_omnia/get_user_name/<int:user_id>'], type='json')
+    @http.route(['/mrp_omnia/get_user_name/<int:user_id>'], type='jsonrpc')
     def get_user_name(self, user_id):
         user_id = request.env['res.users'].sudo().browse(user_id)
         if user_id and user_id.exists():
@@ -95,7 +95,7 @@ class WebsiteWorkorderControllerByUser(Controller):
         else:
             return "<b>No User For id: %r</b>" % user_id
 
-    @http.route(['/mrp_omnia/get_employee_name/<int:employee_id>'], type='json')
+    @http.route(['/mrp_omnia/get_employee_name/<int:employee_id>'], type='jsonrpc')
     def get_employee_name(self, employee_id):
         employee_id = request.env['hr.employee'].sudo().browse(employee_id)
         if employee_id and employee_id.exists():
@@ -104,7 +104,7 @@ class WebsiteWorkorderControllerByUser(Controller):
         else:
             return "<b>No User For id: %r</b>" % employee_id
 
-    @http.route(['/mrp_omnia/workorder_machine/<int:workcenter_id>/<int:workorder_id>'], type='json')
+    @http.route(['/mrp_omnia/workorder_machine/<int:workcenter_id>/<int:workorder_id>'], type='jsonrpc')
     def workoder_machine_wc_wo(self, workcenter_id, workorder_id, **post):
         logging.info('WorkorderMachine with workcenter %r and workorder %r called' % (workcenter_id, workorder_id))
         values = post
@@ -127,7 +127,7 @@ class WebsiteWorkorderControllerByUser(Controller):
                 return request.make_response(pdfContent, headers=headers)
         return None
 
-    @http.route(['/mrp_omnia/workorder_start'], auth='public', type='json')
+    @http.route(['/mrp_omnia/workorder_start'], auth='public', type='jsonrpc')
     def workorder_start(self, wo_id=None, wo_ids=None, **post):
         logging.info(f"Workorder Start called. wo_id={wo_id}, wo_ids={wo_ids}")
         user_id = int(post.get('user_id', 0))
@@ -145,7 +145,7 @@ class WebsiteWorkorderControllerByUser(Controller):
             return {"status": "success", "message": "Single WO started"}
         return {"status": "error", "message": "No workorder ID provided"}
 
-    @http.route(['/mrp_omnia/workorder_pause'], auth='public', type='json')
+    @http.route(['/mrp_omnia/workorder_pause'], auth='public', type='jsonrpc')
     def workorder_pause(self, wo_id=None, wo_ids=None, **post):
         user_id = int(post.get('user_id', 0))
         employee_id = int(post.get('employee_id', 0))
@@ -165,7 +165,7 @@ class WebsiteWorkorderControllerByUser(Controller):
             }
         return {"status": "error", "message": "No workorder ID provided"}
 
-    @http.route(['/mrp_omnia/workorder_resume'], auth='public', type='json')
+    @http.route(['/mrp_omnia/workorder_resume'], auth='public', type='jsonrpc')
     def workorder_resume(self, wo_id=None, wo_ids=None, **post):
         user_id = int(post.get('user_id', 0))
         employee_id = int(post.get('employee_id', 0))
@@ -186,7 +186,7 @@ class WebsiteWorkorderControllerByUser(Controller):
         return {"status": "error",
                 "message": "No workorder ID provided"}
 
-    @http.route(['/mrp_omnia/workorder_record'], auth='public', type='json')
+    @http.route(['/mrp_omnia/workorder_record'], auth='public', type='jsonrpc')
     def workorder_record(self, wo_id, n_pieces, n_scrap, **post):
         logging.info('Workorder record called wo_id %r' % (wo_id))
         res = False
@@ -229,7 +229,7 @@ class WebsiteWorkorderControllerByUser(Controller):
 
 
     @http.route(['/mrp_omnia/name_get_generic/<string:object_name>/<string:name_like>',
-                 '/mrp_omnia/name_get_generic/<string:object_name>/<string:name_like>/<string:extra_domain>'], type='json')
+                 '/mrp_omnia/name_get_generic/<string:object_name>/<string:name_like>/<string:extra_domain>'], type='jsonrpc')
     def name_get_generic(self, object_name, name_like, extra_domain=False, **post):
         logging.info('name_get_generic/%s/%s' % (object_name, name_like))
         out = []

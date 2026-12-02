@@ -65,7 +65,12 @@ function print_label(button) {
     var button = button.currentTarget;
     var closestTr = button.closest('tr');
     var internal_ref = closestTr.getElementsByClassName('internal_ref');
-    var route = '/mrp_omnia/print_label/' + internal_ref[0].textContent;
+    var internal_ref_value = (internal_ref[0] && internal_ref[0].textContent || '').trim();
+    if (!internal_ref_value) {
+        alert("Could not print label: this product has no internal reference set.");
+        return;
+    }
+    var route = '/mrp_omnia/print_label/' + encodeURIComponent(internal_ref_value);
 
     show_clock();
 
