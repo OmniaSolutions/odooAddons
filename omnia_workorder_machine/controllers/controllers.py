@@ -200,15 +200,24 @@ class WebsiteWorkorderControllerByUser(Controller):
             res = request.env['mrp.workorder'].recordWork(wo_id, n_pieces, n_scrap, user_id, employee_id, operation_note)
         return res
 
+    def _worksheet_missing_response(self, message):
+        html = '''<html><head><title>Worksheet</title></head>
+<body style="font-family: sans-serif; text-align: center; margin-top: 80px;">
+<h3>%s</h3>
+</body></html>''' % message
+        return request.make_response(html, headers=[('Content-Type', 'text/html')])
+
     @http.route('/mrp_omnia/get_worksheet/<int:mrp_workorder_id>', type='http')
     def get_worksheet(self, mrp_workorder_id):
         workorder = request.env['mrp.workorder'].sudo().browse(mrp_workorder_id)
         operation = workorder.operation_id
         if not operation:
-            return request.not_found()
+            return self._worksheet_missing_response(
+                _("No worksheet is uploaded on this operation, please check."))
         point = operation.quality_point_ids.filtered(lambda p: p.worksheet_document)[:1]
         if not point:
-            return request.not_found()
+            return self._worksheet_missing_response(
+                _("No worksheet is uploaded on this operation, please check."))
         doc = point.worksheet_document
         mimetype = doc.mimetype or 'application/octet-stream'
         filename = doc.filename or workorder.display_name
