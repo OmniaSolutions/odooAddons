@@ -1,12 +1,8 @@
 # -*- coding: utf-8 -*-
 ##############################################################################
 #
-#    OpenERP, Open Source Management Solution
-#
-#    Author : Matteo Boscolo  (Omniasolutions)
-#    mail:matteo.boscolo@omniasolutions.eu
-#    Copyright (c) 2022 Omniasolutions (https://www.omniasolutions.website)
-#    All Right Reserved
+#    OmniaSolutions, ERP-PLM-CAD Open Source Solutions
+#    Copyright (C) 2011-2024 https://OmniaSolutions.website
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Affero General Public License as
@@ -19,33 +15,30 @@
 #    GNU Affero General Public License for more details.
 #
 #    You should have received a copy of the GNU Affero General Public License
-#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#    along with this prograIf not, see <http://www.gnu.org/licenses/>.
 #
 ##############################################################################
-
-
 {
     'name': 'omnia_proforma_invoice_number',
-    'version': '14.0',
-    'sequence': 1,
-    'category': 'invoice',
-    'description': """
-Add ProForma invoice number to the sale order
-=============================================
-""",
+    'version': '20.0.1.0.0',
     'author': 'OmniaSolutions.eu',
     'maintainer': 'OmniaSolutions.eu',
     'website': 'https://www.OmniaSolutions.website',
-    "license": "LGPL-3",
+    'sequence': 1,
+    'category': 'invoice',
+    'description': """
+        Add ProForma invoice number to the sale order
+        =============================================
+    """,
     "summary": "Pro Forma invoice number on sale order",
     "images": ["static/img/odoo_plm.png"],
     'depends': ['sale'],
-    'data': ['views/sale_order.xml',
-             # report
-             'report/proforma_sale_order.xml',
-             # data
-             'data/ir_sequence.xml',
-             ],
+    'data': [
+        'views/sale_order.xml',
+        'report/proforma_sale_order.xml',
+        'data/ir_sequence.xml',
+    ],
+    "license": "LGPL-3",
     'installable': True,
     'application': False,
     'auto_install': False,

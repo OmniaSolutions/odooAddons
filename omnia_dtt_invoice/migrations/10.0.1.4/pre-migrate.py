@@ -18,11 +18,6 @@
 #    along with this prograIf not, see <http://www.gnu.org/licenses/>.
 #
 ##############################################################################
-'''
-Created on July 22, 2020
-
-@author: lcazzolati
-'''
 import logging
 _logger = logging.getLogger(__name__)
       
@@ -61,5 +56,3 @@ def migrate(cr, version):
         cr.execute("UPDATE account_invoice SET delivery_address = '%s' WHERE id = %s;" % (address, row[0]))
     cr.execute('commit;')
     _logger.info("Migration terminated.")
- 
-     
