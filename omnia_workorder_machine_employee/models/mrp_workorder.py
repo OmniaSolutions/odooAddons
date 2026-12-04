@@ -25,8 +25,8 @@ from odoo import models
 class MrpWorkorder(models.Model):
     _inherit = 'mrp.workorder'
     
-    def _prepare_timeline_vals(self, duration, date_start, date_end=False):
-        ret = super(MrpWorkorder, self)._prepare_timeline_vals(duration, date_start, date_end)
+    def _prepare_timeline_vals(self, duration, date_start, date_end=False, employee_id=None):
+        ret = super(MrpWorkorder, self)._prepare_timeline_vals(duration, date_start, date_end, employee_id)
         employee_mrp_id = self.env.context.get('employee_mrp_id')
         if employee_mrp_id:
             ret['employee_mrp_id'] = employee_mrp_id
