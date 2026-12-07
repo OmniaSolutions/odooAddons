@@ -20,18 +20,18 @@ function get_bulk_wo_ids(closestTr, actionClass) {
     // act on that single row only. If it IS checked, also include every
     // other checked row that currently shows the same action button
     // (same state) - rows checked but in a different state are left alone.
-    var ownWoId = closestTr.getElementsByClassName('wo_id')[0].textContent;
-    var ownCheckbox = closestTr.getElementsByClassName('select_row')[0];
+    var ownWoId = closestTr.getElementsByClassName('wo_id')[0].textContent.trim();
+    var ownCheckbox = closestTr.querySelector('input.select_row, input.wo_select');
     if (!ownCheckbox || !ownCheckbox.checked) {
         return [ownWoId];
     }
     var ids = [];
-    var checkedBoxes = document.querySelectorAll('.select_row:checked');
+    var checkedBoxes = document.querySelectorAll('input.select_row:checked, input.wo_select:checked');
     checkedBoxes.forEach(function (cb) {
         var tr = cb.closest('tr');
         var btn = tr.getElementsByClassName(actionClass)[0];
         if (btn && btn.style.display !== 'none') {
-            ids.push(tr.getElementsByClassName('wo_id')[0].textContent);
+            ids.push(tr.getElementsByClassName('wo_id')[0].textContent.trim());
             btn.style.display = 'none';
             tr.style.cursor = 'wait';
         }
@@ -239,37 +239,59 @@ function get_employee_id(){
         button.style.display = 'none';
         var closestTr = button.closest('tr');
         closestTr.style.cursor ='wait';
-        var wo_id = closestTr.getElementsByClassName('wo_id');
-        var n_pieces_to_produce = closestTr.getElementsByClassName('n_pieces_to_produce');
-        var n_pieces = closestTr.getElementsByClassName('n_pieces');
-        var pieces = n_pieces[0].valueAsNumber;
-        var pieces_to_produce = parseFloat(n_pieces_to_produce[0].textContent);
-        var n_scrap_ui = closestTr.getElementsByClassName('n_scrap');
-        var n_scrap = n_scrap_ui[0].valueAsNumber;
-        var description_ui = closestTr.getElementsByClassName('description_input');
-        var operation_note = description_ui.length ? description_ui[0].value : '';
         var route = '/mrp_omnia/workorder_record/';
         show_clock();
         var emploeey_id=0
         if(document.URL.search("workorder_by_user")<0){
             emploeey_id=get_employee_id()
         }
-    		jsonRpc(route, {
-    			'wo_id' : wo_id[0].textContent,
-    			'n_pieces': pieces,
-    			'n_scrap': n_scrap,
-    			'user_id': get_user_id(),
-    			'employee_id': emploeey_id,
-    			'operation_note': operation_note,
-    		}).then(function (data) {
-    			hide_clock();
-    			filter_res(null);
-    		   }
-    	    ).catch (function (data) {
-                alert("Errore Server " + ((data && data.data && data.data.message) || (data && data.message) || 'Unknown error'));
-                hide_clock();
-                filter_res(null);
+        var user_id = get_user_id();
+        var ownCheckbox = closestTr.querySelector('input.select_row, input.wo_select');
+        var targetRows = [closestTr];
+        if (ownCheckbox && ownCheckbox.checked) {
+            targetRows = [];
+            document.querySelectorAll('input.select_row:checked, input.wo_select:checked').forEach(function (cb) {
+                var tr = cb.closest('tr');
+                var btn = tr.getElementsByClassName('stop_work')[0];
+                if (tr === closestTr || (btn && btn.style.display !== 'none')) {
+                    if (btn) btn.style.display = 'none';
+                    tr.style.cursor = 'wait';
+                    targetRows.push(tr);
+                }
             });
+            if (targetRows.indexOf(closestTr) === -1) {
+                targetRows.unshift(closestTr);
+            }
+        }
+        var errors = [];
+        var chain = targetRows.reduce(function (promise, tr) {
+            return promise.then(function () {
+                var wo_id_el = tr.getElementsByClassName('wo_id')[0];
+                var n_pieces_el = tr.getElementsByClassName('n_pieces')[0];
+                var n_scrap_el = tr.getElementsByClassName('n_scrap')[0];
+                var description_el = tr.getElementsByClassName('description_input')[0];
+                var pieces = (n_pieces_el ? n_pieces_el.valueAsNumber : 0) || 0;
+                var n_scrap = (n_scrap_el ? n_scrap_el.valueAsNumber : 0) || 0;
+                var operation_note = description_el ? description_el.value : '';
+                return jsonRpc(route, {
+                    'wo_id': wo_id_el.textContent.trim(),
+                    'n_pieces': pieces,
+                    'n_scrap': n_scrap,
+                    'user_id': user_id,
+                    'employee_id': emploeey_id,
+                    'operation_note': operation_note,
+                }).catch(function (data) {
+                    errors.push((data && data.data && data.data.message) || (data && data.message) || 'Unknown error');
+                });
+            });
+        }, Promise.resolve());
+        chain.then(function () {
+            hide_clock();
+            if (errors.length) {
+                alert("Errore Server " + errors.join('\n'));
+            }
+            filter_res(null);
+        });
 
         console.log("end")
     }
@@ -284,9 +306,11 @@ function get_employee_id(){
 
     	var input_qty = closestTr.getElementsByClassName('n_pieces')[0];
     	var scrap_qty = closestTr.getElementsByClassName('n_scrap')[0];
+    	var woState = (tdElem.textContent || '').trim();
+    	var isUserWorking = (el_user_working[0] && el_user_working[0].textContent || '').trim();
 
     	// Start work
-    	if (['ready'].includes(tdElem.textContent)) {
+    	if (['ready'].includes(woState)) {
     		el_start_work[0].style.display = 'block';
     		el_pause_work[0].style.display = 'none';
     		el_resume_work[0].style.display = 'none';
@@ -296,7 +320,7 @@ function get_employee_id(){
     	}
 
     	// Pause work
-    	else if (['progress'].includes(tdElem.textContent) && el_user_working[0].textContent == 'True'){
+    	else if (['progress'].includes(woState) && isUserWorking == 'True'){
     		el_start_work[0].style.display = 'none';
     		el_pause_work[0].style.display = 'block';
     		el_resume_work[0].style.display = 'none';
@@ -306,7 +330,7 @@ function get_employee_id(){
     	}
 
     	// Resume Work
-    	else if (['pause', 'progress'].includes(tdElem.textContent) && el_user_working[0].textContent == 'False'){
+    	else if (['pause', 'progress'].includes(woState) && isUserWorking == 'False'){
     		el_start_work[0].style.display = 'none';
     		el_pause_work[0].style.display = 'none';
     		el_resume_work[0].style.display = 'block';
@@ -315,7 +339,7 @@ function get_employee_id(){
     		scrap_qty.style.display = 'none';
     	}
 
-    	else if (['startworking'].includes(tdElem.textContent)){
+    	else if (['startworking'].includes(woState)){
     		el_start_work[0].style.display = 'none';
     		el_pause_work[0].style.display = 'block';
     		el_resume_work[0].style.display = 'none';

@@ -49,6 +49,7 @@
                     </table>
                 </form>
                 <br></br>
+                <div class="wo_table_wrapper">
                 <table class="main_table" id="to_replace" style="position: relative;">
                     <thead>
                         <tr style="position: sticky;top: 0;">
@@ -72,6 +73,7 @@
                     <tbody id="workorder_body">
                     </tbody>
                 </table>
+                </div>
             </div>
         </body>
     </template>
@@ -79,9 +81,7 @@
     <template id="template_workorder_machine_table_all" name="Workorder Table">
         <t t-foreach="wo_lines" t-as="line">
             <tr class="content_line">
-                <td id="tr_id" class="table_value wo_id">
-                    <t t-out="line[0]"/>
-                </td>
+                <td id="tr_id" class="table_value wo_id"><t t-out="line[0]"/></td>
                 <td id="tr_date_planned" class="table_value">
                     <t t-out="line[8]"/>
                 </td>
@@ -117,9 +117,7 @@
                 <td id="tr_description" class="table_value">
                     <t t-out="line[5]"/>
                 </td>
-                <td id="tr_work_order_state" class="table_value wo_state" onchange="state_changed(this)">
-                    <t t-out="line[6]"/>
-                </td>
+                <td id="tr_work_order_state" class="table_value wo_state" onchange="state_changed(this)"><t t-out="line[6]"/></td>
                 <td id="tr_user_working" class="table_value">
                     <t t-if="line[9]=='False'">
                         <div style="color:red">Not Working</div>
@@ -128,9 +126,7 @@
                         <div style="color:green">Working</div>
                     </t>
                 </td>
-                <td id="label" class="table_value wo_isuserworking" style="display:none">
-                    <t t-out="line[9]"/>
-                </td>
+                <td id="label" class="table_value wo_isuserworking" style="display:none"><t t-out="line[9]"/></td>
                 <td id="tr_worksheer" class="table_value">
                     <input class="print_label" type='button' value='Print'/>
                 </td>

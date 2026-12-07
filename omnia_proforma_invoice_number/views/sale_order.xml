@@ -5,8 +5,8 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[hasclass('oe_title')]/h1" position="after">
-                <div>
-                    <field name="proforma_number"/>
+                <div class="d-flex align-items-center gap-1">
+                    <field name="proforma_number" class="oe_inline" placeholder="Proforma Number"/>
                     <button name="assign_pro_forma_number" icon="sync_alt" type="object" title="Assign Pro Forma Number"/>
                 </div>
             </xpath>
