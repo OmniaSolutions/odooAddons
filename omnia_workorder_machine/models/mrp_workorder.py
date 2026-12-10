@@ -275,7 +275,7 @@ class MrpProductionWCLine(models.Model):
                     n_pieces=0,
                     n_scrap=0.0,
                     operation_note=None):
-        if operation_note is not None:
+        if operation_note and operation_note.strip():
             self.operation_note = operation_note
         for work_order_id in self:
             if n_pieces > 0:
